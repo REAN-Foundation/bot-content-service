@@ -1,5 +1,5 @@
 
-name: Harbor-UAT-CI-CD
+name: Harbor-UAT-GHR
 
 on:
   push:
@@ -45,14 +45,6 @@ jobs:
         id: buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Cache Docker layers
-        uses: actions/cache@v4
-        with:
-          path: /tmp/.buildx-cache
-          key: ${{ runner.os }}-buildx-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-buildx-
-
       - name: Copy env file
         run: |
           aws s3 cp s3://${{ secrets.ENV_FILE_BUCKET_PATH }}/.env ./.env
@@ -73,8 +65,6 @@ jobs:
           builder: ${{ steps.buildx.outputs.name }}
           push: true
           tags: artifacts.reanfoundation.org/rean-dev/bot-content-service_dev_uat:sb.${{ steps.vars.outputs.branch }}_${{ steps.vars.outputs.sha_short }}
-          cache-from: type=local,src=/tmp/.buildx-cache
-          cache-to: type=local,dest=/tmp/.buildx-cache
 
       - name: Image digest
         run: echo "${{ steps.docker_build.outputs.digest }}"
